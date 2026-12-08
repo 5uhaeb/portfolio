@@ -24,7 +24,19 @@
   --chart-base: #7e8fa1;
   --surface-subtle: #101923;
 }
-body { font-size: 16px; }
+body { font-size: 16px; isolation: isolate; }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #64796f;
+  opacity: .09;
+  -webkit-mask: url('/tech-wallpaper.svg') repeat 0 0 / 480px 480px;
+  mask: url('/tech-wallpaper.svg') repeat 0 0 / 480px 480px;
+}
+.dark body::before { background: #9ccbbb; opacity: .065; }
 .main, .site-footer { width: min(var(--page-width), calc(100% - 64px)); }
 .header-inner { width: min(1200px, 100%); min-height: 72px; padding: 10px 32px; gap: 20px; }
 .wordmark { font-size: 16px; }
