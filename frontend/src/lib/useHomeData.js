@@ -1,32 +1,41 @@
 import { useEffect, useState, useCallback } from 'react';
-import { api } from '../api/client.js';
-import { socket } from './socket.js';
+import { api, API_URL } from '../api/client.js';
+import { subscribeToSocket } from './socket.js';
 
 export function useHomeData() {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = () => api
-      .get('/home')
-      .then((res) => {
-        if (!cancelled) { setData(res.data); setError(null); }
-      })
-      .catch(() => { if (!cancelled) setError('Could not load profile. Please try again.'); })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    if (!API_URL) return;
+    let controller;
+    const load = async () => {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      try {
+        const response = await api.get('/home', { signal: request.signal });
+        if (!request.signal.aborted) {
+          setData(response.data);
+          setError(null);
+        }
+      } catch {
+        if (!request.signal.aborted) setError('Could not load the live profile.');
+      }
+    };
 
     load();
-    socket.on('connect', load);
-    const onUpdated = (doc) => setData(doc);
-    socket.on('home:updated', onUpdated);
+    const unsubscribe = subscribeToSocket({
+      connect: load,
+      'home:updated': doc => {
+        controller?.abort();
+        setData(doc);
+        setError(null);
+      },
+    });
     return () => {
-      cancelled = true;
-      socket.off('home:updated', onUpdated);
-      socket.off('connect', load);
+      controller?.abort();
+      unsubscribe();
     };
   }, []);
 
@@ -36,5 +45,5 @@ export function useHomeData() {
     return fresh;
   }, []);
 
-  return { data, loading, error, save };
+  return { data, error, save };
 }

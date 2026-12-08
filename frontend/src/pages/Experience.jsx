@@ -7,6 +7,7 @@ import SortableList from '../components/SortableList.jsx';
 import EditShell from '../components/EditShell.jsx';
 import ExperienceCard from '../components/cards/ExperienceCard.jsx';
 import ExperienceEditor from '../components/editors/ExperienceEditor.jsx';
+import { seedLists } from '../lib/seedLists.js';
 
 export default function Experience({ kind = 'experience' }) {
   const { items, loading, error, create, update, remove, reorder } = useRealtimeList('experience');
@@ -17,7 +18,8 @@ export default function Experience({ kind = 'experience' }) {
   const openNew = () => { setEditing(null); setEditorOpen(true); };
   const openEdit = (i) => { setEditing(i); setEditorOpen(true); };
 
-  const visibleItems = items.filter((item) => (item.kind || 'experience') === kind);
+  const records = !isAdmin && (loading || error || items.length === 0) ? seedLists.experience : items;
+  const visibleItems = records.filter((item) => (item.kind || 'experience') === kind);
   const isEducation = kind === 'education';
 
   async function onSave(payload) {
@@ -31,7 +33,7 @@ export default function Experience({ kind = 'experience' }) {
 
   return (
     <div className="page-in section-page">
-      <PageHeading number="03" eyebrow={isEducation ? 'EDUCATION' : 'EXPERIENCE & ACTIVITIES'} title={isEducation ? 'A foundation to build on.' : 'Learning beyond the classroom.'} description={isEducation ? 'My academic journey in computer science, software engineering, and problem-solving.' : 'Collaborations, competitions, and hands-on work alongside my studies.'}/>
+      <PageHeading title={isEducation ? 'Education' : 'Experience and activities'} />
 
       <div className="sec-head">
         <span className="sec-label">{isEducation ? 'Education' : 'Experience & activities'}</span>
@@ -43,8 +45,8 @@ export default function Experience({ kind = 'experience' }) {
         )}
       </div>
 
-      {error && <p role="alert" className="text-red-800 mb-4">{error}</p>}
-      {loading ? (
+      {error && isAdmin && <p role="alert" className="text-muted mb-4">{error}</p>}
+      {loading && isAdmin ? (
         <div className="font-mono text-sm text-muted">Loading…</div>
       ) : visibleItems.length === 0 ? (
         <Empty isAdmin={isAdmin} onAdd={openNew} />
@@ -86,4 +88,3 @@ function Empty({ isAdmin, onAdd }) {
     </div>
   );
 }
-

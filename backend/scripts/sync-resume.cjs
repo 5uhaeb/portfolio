@@ -1,7 +1,8 @@
 // Explicit one-time content update; never runs on server startup.
 const fs = require('node:fs');
 const path = require('node:path');
-const content = JSON.parse(fs.readFileSync(path.join(__dirname, '../../content/resume.json'), 'utf8'));
+const content = JSON.parse(fs.readFileSync(path.join(__dirname, '../../frontend/src/content/resume.json'), 'utf8'));
+const projects = require('../../frontend/src/content/projects.json');
 const origin = process.env.PORTFOLIO_API_URL || 'http://localhost:4000';
 let token;
 async function api(resource, method = 'GET', body) {
@@ -24,7 +25,8 @@ async function upsert(resource, records, match) {
  if (!process.env.PORTFOLIO_ADMIN_USERNAME || !process.env.PORTFOLIO_ADMIN_PASSWORD) throw new Error('Admin credentials required in process environment');
  const login = await api('auth/login','POST',{username:process.env.PORTFOLIO_ADMIN_USERNAME,password:process.env.PORTFOLIO_ADMIN_PASSWORD});token=login.token;
  await api('home','PUT',content.home);
- await upsert('projects',content.projects,(a,b)=>a.title.toLowerCase().startsWith(b.title.toLowerCase()));
+ const records = projects.map(({ title, summary, solution, tech, liveUrl, repoUrl }) => ({ title, summary, description: solution, tech, liveUrl, repoUrl }));
+ await upsert('projects', records, (a, b) => a.repoUrl?.replace(/\/$/, '').toLowerCase() === b.repoUrl.toLowerCase() || a.title.toLowerCase() === b.title.toLowerCase());
  await upsert('experience',content.education,(a,b)=>(a.kind==='education') && a.company.toLowerCase().startsWith(b.company.split(' ')[0].toLowerCase()));
  const skills=Object.entries(content.skillGroups).flatMap(([category,names])=>names.map(name=>({name,category})));
  await upsert('skills',skills,(a,b)=>a.name.toLowerCase()===b.name.toLowerCase());

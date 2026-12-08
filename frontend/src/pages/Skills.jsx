@@ -4,6 +4,7 @@ import { useRealtimeList } from '../lib/useRealtimeList.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import EditShell from '../components/EditShell.jsx';
 import SkillEditor from '../components/editors/SkillEditor.jsx';
+import { seedLists } from '../lib/seedLists.js';
 
 const CATEGORY_STYLES = {
   'programming languages': 'hi',
@@ -14,7 +15,7 @@ const CATEGORY_STYLES = {
 };
 
 export default function Skills() {
-  const { items, loading, error, create, update, remove, reorder } = useRealtimeList('skills');
+  const { items, loading, error, create, update, remove } = useRealtimeList('skills');
   const { isAdmin } = useAuth();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -30,16 +31,17 @@ export default function Skills() {
   }
 
   // Grouping logic
-  const groups = items.reduce((acc, item) => {
+  const visibleItems = !isAdmin && (loading || error || items.length === 0) ? seedLists.skills : items;
+  const groups = visibleItems.reduce((acc, item) => {
     const cat = item.category || 'Other';
     if (!acc[cat]) acc[cat] = [];
     acc[cat].push(item);
     return acc;
-  }, {});
+  }, Object.create(null));
 
   return (
     <div className="page-in section-page">
-      <PageHeading number="02" eyebrow="THE TOOLKIT" title="Fundamentals meet practice." description="The languages, tools, and engineering foundations I use to move from a problem to working software."/>
+      <PageHeading title="Technical skills" description="Languages, tools, and software engineering foundations."/>
       <div className="sec-head">
         <span className="sec-label">Skills</span>
         <div className="sec-line"></div>
@@ -50,18 +52,16 @@ export default function Skills() {
         )}
       </div>
 
-      {error && <p role="alert" className="text-red-800 mb-4">{error}</p>}
-      {loading ? (
+      {error && isAdmin && <p role="alert" className="text-muted mb-4">{error}</p>}
+      {loading && isAdmin ? (
         <div className="font-mono text-sm text-muted">Loading…</div>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <EmptyState isAdmin={isAdmin} onAdd={openNew} label="skills" />
       ) : (
         <div className="space-y-8">
           {Object.entries(groups).map(([cat, skills]) => (
             <div key={cat} className="skills-block">
-              <div className="text-[14px] font-bold text-muted uppercase tracking-[0.08em] mb-3">
-                {cat}
-              </div>
+              <h2 className="text-[14px] font-bold text-muted uppercase tracking-[0.08em] mb-3">{cat}</h2>
               <div className="flex flex-wrap gap-2">
                 {skills.map((item) => (
                   <EditShell
@@ -101,4 +101,3 @@ function EmptyState({ isAdmin, onAdd, label }) {
     </div>
   );
 }
-

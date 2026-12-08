@@ -14,7 +14,7 @@ export default function CertificateCard({item}) {
  return <article className={`credential-card ${item.kind === 'achievement' ? 'credential-achievement' : ''}`}>
    <div className="credential-top"><div className="credential-mark">{monogram}</div><span>{item.kind === 'achievement' ? 'ACHIEVEMENT' : 'CERTIFICATION'}</span><Icon name="check" size={17}/></div>
    {image && <div className="image-holder credential-image"><CertificateImage key={image} src={image} title={item.title}/></div>}
-   <h3>{item.title}</h3><p className="credential-issuer">{issuer}</p>
+   <h2>{item.title}</h2><p className="credential-issuer">{issuer}</p>
    {item.description && <p className="credential-description">{item.description}</p>}
    {(item.issueDate || credentialUrl) && <div className="credential-bottom"><span>{item.issueDate}</span>{credentialUrl ? <a href={credentialUrl} target="_blank" rel="noreferrer">View credential <Icon name="external" size={16}/></a> : null}</div>}
  </article>;

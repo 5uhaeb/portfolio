@@ -8,6 +8,7 @@ export function webUrl(value) {
 
 // Google Drive sharing pages are HTML; use the public image delivery endpoint.
 export function profileImageUrl(value) {
+  if (typeof value === 'string' && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(value)) return value;
   const safe = webUrl(value);
   if (!safe) return '';
   const url = new URL(safe);

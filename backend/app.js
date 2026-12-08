@@ -11,9 +11,11 @@ const Certificate = require('./models/Certificate');
 
 module.exports = function createApp() {
   const app = express();
+  app.disable('x-powered-by');
   // One reverse proxy on Render; direct local connections use their remote address.
   app.set('trust proxy', 1);
   app.use((req, res, next) => {
+    res.set('X-Content-Type-Options', 'nosniff');
     if (!isAllowedOrigin(req.headers.origin)) return res.status(403).json({ error: 'Origin not allowed' });
     next();
   });
@@ -21,7 +23,10 @@ module.exports = function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.get('/', (_req, res) => res.json({ ok: true, service: 'portfolio-backend' }));
   app.get('/api/health', (_req, res) => res.json({ ok: true, time: new Date().toISOString() }));
-  app.use('/api/auth', authRoutes);
+  app.use('/api/auth', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  }, authRoutes);
   app.use('/api/home', createHomeRouter());
   for (const [resource, Model] of Object.entries({ skills: Skill, projects: Project, experience: Experience, certificates: Certificate })) {
     app.use(`/api/${resource}`, createCrudRouter({ Model, resource }));

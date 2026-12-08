@@ -1,47 +1,47 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 export default function Modal({ open, onClose, children, title, wide = false }) {
   const titleId = useId();
+  const dialog = useRef(null);
+
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
+    if (!open || !dialog.current) return;
+    const element = dialog.current;
+    const previousFocus = document.activeElement;
+    const formerOverflow = document.body.style.overflow;
+    element.showModal();
     document.body.style.overflow = 'hidden';
     return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      if (element.open) element.close();
+      document.body.style.overflow = formerOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
+
+  function keepFocus(event) {
+    if (event.key !== 'Tab') return;
+    const candidates = event.currentTarget.querySelectorAll('a[href], button, input, select, textarea, [tabindex]');
+    const controls = Array.from(candidates).filter(control => control.tabIndex >= 0 && !control.disabled && control.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    const active = document.activeElement;
+    const wrap = event.shiftKey ? active === first : active === last;
+    if (wrap) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  }
 
   if (!open) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 px-4 py-10"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`relative w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} bg-paper border border-ink/20 shadow-2xl`}
-      >
-        <div className="flex items-center justify-between border-b border-ink/15 px-6 py-4">
-          <h2 id={titleId} className="font-display text-xl tracking-tightest">{title}</h2>
-          <button
-            onClick={onClose}
-            className="font-mono text-xs uppercase tracking-widest text-ink/60 hover:text-ink"
-            aria-label="Close"
-          >
-            Close ✕
-          </button>
-        </div>
-        <div className="px-6 py-6">{children}</div>
-      </div>
+  return <dialog ref={dialog} aria-labelledby={titleId} className={`portfolio-dialog ${wide ? 'dialog-wide' : ''}`}
+    onKeyDown={keepFocus}
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="dialog-content">
+      <header className="dialog-header">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" className="btn" aria-label="Close dialog" onClick={onClose}>Close</button>
+      </header>
+      <div className="dialog-body">{children}</div>
     </div>
-  );
+  </dialog>;
 }

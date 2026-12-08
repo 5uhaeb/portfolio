@@ -54,8 +54,8 @@ export default function CertificateEditor({ open, onClose, initial, onSave }) {
             {preview ? <img src={preview} alt="Credential preview" /> : <span className="text-muted text-sm">Snapshot preview</span>}
           </div>
           <div>
-            <label className="label">Browser-local snapshot</label>
-            <input className="input" type="file" accept="image/*" onChange={selectImage} />
+            <label className="label" htmlFor="certificate-browser-local-snapshot">Browser-local snapshot</label>
+            <input id="certificate-browser-local-snapshot" className="input" type="file" accept="image/*" onChange={selectImage} />
             <p className="text-xs text-muted mt-2">Compressed and stored only in this browser, never in MongoDB.</p>
             {preview && <button type="button" className="btn btn-sm mt-3" onClick={() => setPreview('')}>Remove snapshot</button>}
           </div>
@@ -66,12 +66,13 @@ export default function CertificateEditor({ open, onClose, initial, onSave }) {
           <p className="text-xs text-muted mt-2">Use a direct image URL so all visitors can see the certificate.</p>
         </div>
         <div className="md:col-span-2">
-          <label className="label">Kind</label>
-          <div className="flex gap-2">
+          <span className="label" id="certificate-kind">Kind</span>
+          <div className="flex gap-2" role="group" aria-labelledby="certificate-kind">
             {['certificate', 'achievement'].map((k) => (
               <button
                 type="button"
                 key={k}
+                aria-pressed={form.kind === k}
                 onClick={() => set('kind', k)}
                 className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest border ${
                   form.kind === k ? 'bg-ink text-paper border-ink' : 'border-ink/25 text-ink/60'
@@ -83,8 +84,8 @@ export default function CertificateEditor({ open, onClose, initial, onSave }) {
           </div>
         </div>
         <div className="md:col-span-2">
-          <label className="label">Title</label>
-          <input
+          <label className="label" htmlFor="certificate-title">Title</label>
+          <input id="certificate-title"
             className="input"
             value={form.title}
             onChange={(e) => set('title', e.target.value)}
@@ -93,12 +94,12 @@ export default function CertificateEditor({ open, onClose, initial, onSave }) {
           />
         </div>
         <div>
-          <label className="label">Issuer</label>
-          <input className="input" value={form.issuer} onChange={(e) => set('issuer', e.target.value)} />
+          <label className="label" htmlFor="certificate-issuer">Issuer</label>
+          <input id="certificate-issuer" className="input" value={form.issuer} onChange={(e) => set('issuer', e.target.value)} />
         </div>
         <div>
-          <label className="label">Issue date</label>
-          <input
+          <label className="label" htmlFor="certificate-issue-date">Issue date</label>
+          <input id="certificate-issue-date"
             className="input"
             value={form.issueDate}
             onChange={(e) => set('issueDate', e.target.value)}
@@ -106,24 +107,24 @@ export default function CertificateEditor({ open, onClose, initial, onSave }) {
           />
         </div>
         <div>
-          <label className="label">Credential ID</label>
-          <input
+          <label className="label" htmlFor="certificate-credential-id">Credential ID</label>
+          <input id="certificate-credential-id"
             className="input"
             value={form.credentialId}
             onChange={(e) => set('credentialId', e.target.value)}
           />
         </div>
         <div>
-          <label className="label">Credential URL</label>
-          <input
+          <label className="label" htmlFor="certificate-credential-url">Credential URL</label>
+          <input id="certificate-credential-url"
             className="input"
             value={form.credentialUrl}
             onChange={(e) => set('credentialUrl', e.target.value)}
           />
         </div>
         <div className="md:col-span-2">
-          <label className="label">Description</label>
-          <textarea
+          <label className="label" htmlFor="certificate-description">Description</label>
+          <textarea id="certificate-description"
             className="textarea min-h-[90px]"
             value={form.description}
             onChange={(e) => set('description', e.target.value)}
@@ -131,7 +132,7 @@ export default function CertificateEditor({ open, onClose, initial, onSave }) {
         </div>
 
         {err && (
-          <p className="md:col-span-2 font-mono text-xs text-red-800 border border-red-700/30 px-3 py-2">
+          <p role="alert" className="md:col-span-2 text-sm text-text border border-border px-3 py-2">
             {err}
           </p>
         )}

@@ -1,38 +1,43 @@
-import axios from 'axios';
-
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/+$/, '');
+export const API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 const TOKEN_KEY = 'portfolio_token';
+let client;
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
 }
+
 export function setToken(token) {
   if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  else {
+    try { localStorage.removeItem(TOKEN_KEY); } catch { /* Storage is unavailable. */ }
+  }
   window.dispatchEvent(new Event('portfolio-auth-changed'));
 }
 
-export const api = axios.create({
-  baseURL: `${API_URL}/api`,
-});
+async function getClient() {
+  if (!API_URL) throw new Error('Set VITE_API_URL to use the portfolio editor.');
+  client ??= import('axios').then(({ default: axios }) => {
+    const instance = axios.create({ baseURL: `${API_URL}/api`, timeout: 8000 });
+    instance.interceptors.request.use(config => {
+      const token = getToken();
+      if (token) config.headers.Authorization = `Bearer ${token}`;
+      return config;
+    });
+    instance.interceptors.response.use(response => response, error => {
+      if (error?.response?.status === 401) setToken(null);
+      return Promise.reject(error);
+    });
+    return instance;
+  }).catch(error => {
+    client = undefined;
+    throw error;
+  });
+  return client;
+}
 
-// Inject the JWT on every request if we have one
-api.interceptors.request.use((config) => {
-  const token = getToken();
-  if (token) {
-    config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Clear a stale token on 401 so the UI drops back to read-only
-api.interceptors.response.use(
-  (res) => res,
-  (err) => {
-    if (err?.response?.status === 401) {
-      setToken(null);
-    }
-    return Promise.reject(err);
-  }
-);
+export const api = {
+  get: (...args) => getClient().then(instance => instance.get(...args)),
+  post: (...args) => getClient().then(instance => instance.post(...args)),
+  put: (...args) => getClient().then(instance => instance.put(...args)),
+  delete: (...args) => getClient().then(instance => instance.delete(...args)),
+};

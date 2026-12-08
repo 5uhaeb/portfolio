@@ -32,6 +32,7 @@ export default function LoginModal({ open, onClose }) {
           <label className="label" htmlFor="username">Username</label>
           <input
             id="username"
+            autoComplete="username"
             className="input"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -43,6 +44,7 @@ export default function LoginModal({ open, onClose }) {
           <label className="label" htmlFor="password">Password</label>
           <input
             id="password"
+            autoComplete="current-password"
             type="password"
             className="input"
             value={password}
@@ -51,7 +53,7 @@ export default function LoginModal({ open, onClose }) {
           />
         </div>
         {err && (
-          <p className="font-mono text-xs text-red-800 border border-red-700/30 px-3 py-2">
+          <p role="alert" className="text-sm text-text border border-border px-3 py-2">
             {err}
           </p>
         )}

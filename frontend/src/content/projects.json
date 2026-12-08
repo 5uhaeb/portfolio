@@ -1,0 +1,200 @@
+[
+  {
+    "slug": "linkguard",
+    "title": "LinkGuard",
+    "category": "Machine learning",
+    "status": "Live demo",
+    "summary": "Checks suspicious URLs for phishing signals before someone opens them.",
+    "problem": "A deceptive link can look familiar enough to earn a click. Users need a quick way to inspect warning signals without visiting the submitted URL.",
+    "solution": "A Flask API classifies URL features with XGBoost and adds context from URL rules and available threat feeds. The interface explains the signals behind the result.",
+    "features": [
+      "URL feature extraction and XGBoost classification",
+      "Optional public threat-feed matches",
+      "Held-out model evaluation across unseen domains"
+    ],
+    "tech": [
+      "Python",
+      "Flask",
+      "XGBoost",
+      "scikit-learn"
+    ],
+    "limitations": "The benchmark used 65.8% phishing prevalence and produced a 7.60% false-positive rate. Real-world prevalence and newer campaigns can change results. Treat the result as a risk signal.",
+    "repoUrl": "https://github.com/5uhaeb/phishing-url-detector",
+    "liveUrl": "https://phishing-url-detector-xi.vercel.app/",
+    "preview": "linkguard",
+    "previewAlt": "LinkGuard homepage with the URL checker and phishing guidance"
+  },
+  {
+    "slug": "scrapyv1",
+    "title": "ScrapyV1",
+    "category": "Automation & data",
+    "status": "Live demo Â· Price Atlas",
+    "summary": "Compares store listings and tracks how product prices move over time.",
+    "problem": "Prices and product titles vary between retailers, making it time-consuming to compare like-for-like listings and judge whether an offer is unusual.",
+    "solution": "Price Atlas normalizes retailer observations into a shared format, groups likely matches, and saves dated prices for trend and competitive price analysis.",
+    "features": [
+      "Concurrent retailer adapters and bounded scrape jobs",
+      "MongoDB price history and RapidFuzz product matching",
+      "Six-hour GitHub Actions schedule and fixture tests"
+    ],
+    "tech": [
+      "Python",
+      "FastAPI",
+      "Playwright",
+      "BeautifulSoup",
+      "MongoDB",
+      "RapidFuzz",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "limitations": "Retailer availability, rate limits, and markup changes affect coverage. Listings and third-party history only appear when the source provides usable data.",
+    "repoUrl": "https://github.com/5uhaeb/SCRAPYv1",
+    "liveUrl": "https://scrap-yv1.vercel.app/",
+    "preview": "scrapyv1",
+    "previewAlt": "Price Atlas product search and store-price comparison dashboard",
+    "evidence": {
+      "label": "GitHub Actions run ? 37 tests passed",
+      "url": "https://github.com/5uhaeb/SCRAPYv1/actions/runs/42339287114"
+    }
+  },
+  {
+    "slug": "taskflow",
+    "title": "Taskflow",
+    "category": "Full-stack application",
+    "status": "Live demo Â· account required",
+    "summary": "A task manager with private workspaces, Redis caching, and a verified checkout flow.",
+    "problem": "A task app needs quick list retrieval, private task data, and a reliable way to unlock paid features.",
+    "solution": "React uses an Express API backed by Supabase PostgreSQL. The API scopes operations to the authenticated user and invalidates the Redis list cache after writes.",
+    "features": [
+      "Supabase authentication and per-user task APIs",
+      "Redis cache with expiration and invalidation",
+      "Razorpay checkout with HMAC validation and captured-payment checks"
+    ],
+    "tech": [
+      "React",
+      "Express",
+      "Supabase",
+      "PostgreSQL",
+      "Redis",
+      "Razorpay"
+    ],
+    "limitations": "The linked demo requires an account. Payment verification tests use mocked dependencies, and the Docker and Kubernetes work is on a review branch.",
+    "repoUrl": "https://github.com/5uhaeb/todo",
+    "liveUrl": "https://todo-app-ten-sigma-95.vercel.app/",
+    "preview": "taskflow",
+    "previewAlt": "Taskflow welcome screen with Google and email sign-in options"
+  },
+  {
+    "slug": "mailboard",
+    "title": "MailBoard",
+    "category": "Productivity & integrations",
+    "status": "Live sign-in Â· Google OAuth",
+    "summary": "Turns Gmail search into reusable filters, inbox analytics, and exportable results.",
+    "problem": "Recurring inbox investigations are cumbersome when search operators, saved filters, and exports live in separate workflows.",
+    "solution": "A read-only Google integration brings Gmail operators, a filter builder, and sender-domain breakdowns into a focused dashboard.",
+    "features": [
+      "Saved searches, search history, and date presets",
+      "Keyword and sender-domain analytics",
+      "CSV and JSON export for up to 800 matching messages"
+    ],
+    "tech": [
+      "Next.js",
+      "TypeScript",
+      "Gmail API",
+      "NextAuth",
+      "Prisma",
+      "Neon PostgreSQL"
+    ],
+    "limitations": "Access depends on Google OAuth and account authorization. The preview below shows the public sign-in screen.",
+    "repoUrl": "https://github.com/5uhaeb/gmail-search-dashboard",
+    "liveUrl": "https://gmail-search-dashboard-qa2c.vercel.app/",
+    "preview": "mailboard",
+    "previewAlt": "MailBoard sign-in screen explaining its read-only Gmail access"
+  },
+  {
+    "slug": "watchparty",
+    "title": "WatchParty",
+    "category": "Real-time collaboration",
+    "status": "Live demo",
+    "summary": "Share a watch room with synchronized playback, chat, and browser video calls.",
+    "problem": "Remote viewers need a shared playback state and a way to chat or call from the same room.",
+    "solution": "Socket.IO manages room state, permissions, and signaling. WebRTC carries peer media, with optional Janus room audio.",
+    "features": [
+      "Signed guest identities and room-scoped events",
+      "Playback synchronization and reconnect grace period",
+      "Camera fallback covered by browser smoke tests"
+    ],
+    "tech": [
+      "Next.js",
+      "Express",
+      "Socket.IO",
+      "WebRTC",
+      "MongoDB",
+      "Janus"
+    ],
+    "limitations": "Mesh calls suit small rooms. Media availability depends on browser permissions and network conditions.",
+    "repoUrl": "https://github.com/5uhaeb/watchparty",
+    "liveUrl": "https://watchparty-x5oi.vercel.app/",
+    "preview": "watchparty",
+    "previewAlt": "WatchParty dashboard for creating or joining guest rooms"
+  },
+  {
+    "slug": "ledgerleaf",
+    "title": "LedgerLeaf",
+    "category": "Finance workflow",
+    "status": "Local Docker demo",
+    "summary": "Turns bank statements into reviewable transactions for import into Actual Budget.",
+    "problem": "Statement formats vary, making it difficult to review and prepare transactions before budgeting.",
+    "solution": "A browser-based draft mode parses statements for review. A local service adds shared workspaces and import into Actual Budget.",
+    "features": [
+      "Browser-based statement drafts",
+      "Workspace review and import workflow",
+      "Docker Compose setup with synthetic demo accounts"
+    ],
+    "tech": [
+      "TypeScript",
+      "React",
+      "PostgreSQL",
+      "Docker",
+      "Actual Budget"
+    ],
+    "limitations": "Run the local demo with synthetic statements. The repository documents the setup and supported flows.",
+    "repoUrl": "https://github.com/5uhaeb/ledgerleaf"
+  },
+  {
+    "slug": "drivebase",
+    "title": "Drivebase",
+    "category": "Developer tools",
+    "status": "GitHub project",
+    "summary": "A personal Google Drive-backed SQL and JSON database server.",
+    "problem": "Personal applications need a convenient way to manage structured data.",
+    "solution": "A dashboard and API expose SQL and JSON storage backed by Google Drive.",
+    "features": ["SQL and JSON database interfaces", "Google Drive-backed storage", "Dashboard and API"],
+    "tech": ["Google Drive API", "SQL", "JSON", "Vercel", "Render"],
+    "limitations": "Review the repository setup and Google authorization requirements before running.",
+    "repoUrl": "https://github.com/5uhaeb/drivebase"
+  },
+  {
+    "slug": "dynamic-portfolio",
+    "title": "Dynamic Portfolio",
+    "category": "Content management",
+    "status": "Live portfolio",
+    "summary": "An editable portfolio with authenticated publishing and live content updates.",
+    "problem": "Updating a portfolio should be straightforward for its owner while remaining fast and readable for visitors.",
+    "solution": "React renders the public portfolio. A role-checked Express API and MongoDB handle edits, with Socket.IO distributing published changes.",
+    "features": [
+      "Persistent light and dark themes",
+      "Admin editing and drag ordering",
+      "Bundled public content during API outages"
+    ],
+    "tech": [
+      "React",
+      "Vite",
+      "Express",
+      "MongoDB",
+      "Socket.IO"
+    ],
+    "limitations": "Editing requires the configured API and an administrator account.",
+    "repoUrl": "https://github.com/5uhaeb/portfolio"
+  }
+]

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api/client.js';
-import { socket } from './socket.js';
+import { api, API_URL } from '../api/client.js';
+import { subscribeToSocket } from './socket.js';
 
 /**
  * Drives a section's data layer end-to-end.
@@ -15,32 +15,37 @@ import { socket } from './socket.js';
  */
 export function useRealtimeList(resource) {
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(API_URL));
   const [error, setError] = useState(null);
 
   // Initial fetch
   useEffect(() => {
-    let cancelled = false;
+    if (!API_URL) return;
+    let controller;
     setLoading(true);
-    const load = () => api
-      .get(`/${resource}`)
+    const load = () => {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      return api.get(`/${resource}`, { signal: request.signal })
       .then((res) => {
-        if (!cancelled) {
+        if (!request.signal.aborted) {
           setItems(res.data);
           setError(null);
         }
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message || 'Failed to load');
+      .catch(() => {
+        if (!request.signal.aborted) setError('Could not load live content.');
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!request.signal.aborted) setLoading(false);
       });
+    };
     load();
-    socket.on('connect', load);
+    const unsubscribe = subscribeToSocket({ connect: load });
     return () => {
-      socket.off('connect', load);
-      cancelled = true;
+      unsubscribe();
+      controller?.abort();
     };
   }, [resource]);
 
@@ -53,17 +58,12 @@ export function useRealtimeList(resource) {
       setItems((prev) => prev.filter((it) => it._id !== _id));
     const onReordered = (fresh) => setItems(fresh);
 
-    socket.on(`${resource}:created`, onCreated);
-    socket.on(`${resource}:updated`, onUpdated);
-    socket.on(`${resource}:deleted`, onDeleted);
-    socket.on(`${resource}:reordered`, onReordered);
-
-    return () => {
-      socket.off(`${resource}:created`, onCreated);
-      socket.off(`${resource}:updated`, onUpdated);
-      socket.off(`${resource}:deleted`, onDeleted);
-      socket.off(`${resource}:reordered`, onReordered);
-    };
+    return subscribeToSocket({
+      [`${resource}:created`]: onCreated,
+      [`${resource}:updated`]: onUpdated,
+      [`${resource}:deleted`]: onDeleted,
+      [`${resource}:reordered`]: onReordered,
+    });
   }, [resource]);
 
   const create = useCallback(

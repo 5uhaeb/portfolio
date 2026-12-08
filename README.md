@@ -1,107 +1,79 @@
-# Portfolio
+# Suhaeb Nawab Shaik · Portfolio
 
-An editable personal portfolio with React, Express and MongoDB. Visitors read published content; an admin manages it through the same interface. Socket.IO broadcasts content changes to connected browsers.
-
-## Features
-
-- Home, skills, projects, education/experience and certificates.
-- Admin login with bcrypt password hashing and signed JWT bearer tokens.
-- Add, edit, delete and drag to reorder content.
-- Public live updates, reconnect refresh and REST-response updates when the socket is unavailable.
-- Responsive navigation and light/dark presentation.
-
-Profile and certificate file previews are browser-local snapshots. They do not upload to a shared media service. Use the public profile image URL and public certificate image URL fields for images visible to all visitors. Existing browser-local certificate snapshots need to be hosted and linked once; this update cannot recover files from another browser. Project links and social links accept HTTP/HTTPS URLs.
-
-## Design and image performance
-
-The slate-and-teal theme shares tokens across light/dark modes, cards, navigation and editors. Layout inspiration: [Alirazahaider/web-dev-portfolio](https://github.com/Alirazahaider/web-dev-portfolio), a small community portfolio; the implementation is original and retains this app's React/Vite architecture and editable content.
-
-The bundled profile photo has 240px and 480px WebP variants (8KB/25KB versus the 158KB original). Responsive image selection, high fetch priority and reserved dimensions improve profile loading. Certificate images load lazily, decode asynchronously, retain their full image without cropping, and show a fallback if unavailable. Use compressed WebP images on a cacheable CDN for public URLs; arbitrary external images cannot be resized by Vite. Browser-local image imports are resized and compressed to WebP. Route and home/login editor code is split so it loads when needed; system fonts remove external font requests.
-
-Deploy both the Vercel frontend and Render backend for the new certificate `imageUrl` field. Domain setup remains a separate Vercel/DNS change.
-
-## Architecture
-
-```text
-React/Vite -> Axios public/admin APIs -> Express -> Mongoose/MongoDB
-           <- Socket.IO public content events <- authorized content writes
-```
-
-The shared CRUD router serves four ordered collections. Home is one document keyed by `slug: home`; reading missing home content returns defaults without creating a document. Public APIs and socket events expose published portfolio content, including contact details you choose to publish. User/password documents have no public collection API.
-
-```text
-frontend/src/  pages, cards/editors, shared API, auth and live-data hooks
-backend/       app/server, routes, models, middleware and API tests
-```
+A React and Vite portfolio for a final-year computer science engineering student. The homepage leads with LinkGuard, ScrapyV1, Taskflow, and MailBoard. Public case studies also cover WatchParty, LedgerLeaf, and the portfolio.
 
 ## Run locally
 
-Use Node.js 22.12+ and a disposable local MongoDB database or your Atlas database.
+Use Node.js 22.12 or later.
 
-```bash
-npm --prefix backend ci
+```sh
 npm --prefix frontend ci
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env.local
-npm --prefix backend run dev
+npm --prefix frontend run dev
 ```
 
-Run `npm --prefix frontend run dev` in another terminal and open http://localhost:5173. PowerShell can use `Copy-Item` for the example files. Generate a JWT secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+Open http://localhost:5173. This starts a public preview using the bundled project catalog, profile, skills, education, credentials, and résumé. The public pages remain available during a configured API outage.
 
-| Backend variable | Purpose |
-| --- | --- |
-| `MONGODB_URI` | MongoDB connection string; keep it server-side |
-| `JWT_SECRET` | Generated secret with at least 32 characters |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Create the first admin only; initial password 12+ characters, maximum 72 UTF-8 bytes |
-| `CORS_ORIGINS` | Comma-separated frontend origins; localhost defaults for development, required in production |
-| `PORT` | Local default 4000; hosting supplies it |
-| `NODE_ENV` | Set `production` on Render |
+### Editing and live updates
 
-Set frontend `VITE_API_URL` to the backend origin, without `/api`. Vite embeds it during the build; server credentials must never use a `VITE_` prefix.
+The existing Express and MongoDB backend provides authenticated editing and Socket.IO updates. Run it against a local or disposable database for development.
 
-## Admin and API behavior
+```sh
+npm --prefix backend ci
+```
 
-Click Admin login, then use Add/Edit/Delete/Drag controls. Bootstrap credentials do not overwrite an existing administrator. Password change is available through `POST /api/auth/change-password` with the bearer token and `{ currentPassword, newPassword }`; the current UI has no password-change form.
+Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`. Set the backend connection string and signing secret, then run `npm --prefix backend run dev` and restart the frontend.
 
-JWTs expire after 24 hours and live in browser localStorage. Password changes increment a stored token version to invalidate existing sessions; sign in again afterward. Protected requests verify the current stored user and role. Login failures are throttled per IP. Treat prevention of injected browser scripts as part of protecting bearer tokens.
+| Setting | Location | Purpose |
+| --- | --- | --- |
+| `VITE_API_URL` | Frontend, at build time | Backend origin without `/api`. Leave empty for a public-only build. |
+| `MONGODB_URI` | Backend | MongoDB connection string. |
+| `JWT_SECRET` | Backend | Generate a random secret with at least 32 characters. |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Backend | Create the first administrator. The password needs 12+ characters and at most 72 UTF-8 bytes. |
+| `CORS_ORIGINS` | Backend | Comma-separated allowed frontend origins. Required in production. |
+| `PORT`, `NODE_ENV` | Backend | Local port defaults to 4000. Set `NODE_ENV=production` on Render. |
 
-| Public reads | Admin writes |
-| --- | --- |
-| `GET /api/home` | `PUT /api/home` |
-| `GET /api/skills`, `/projects`, `/experience`, `/certificates` | `POST /api/<section>`, `PUT /api/<section>/:id`, `DELETE /api/<section>/:id` |
-| `GET /api/health` | `PUT /api/<section>/reorder` with unique `{ ids: [...] }` |
+The UI uses the existing bearer-token flow and accepts live records for admin editing. Public case studies are reviewed content from the repository. Additional live project records appear after the case studies. Image uploads in the editors remain browser-local previews. Set a public image URL to show a custom image to all visitors.
 
-Editable fields come from the content schema. IDs, order metadata, timestamps and operators cannot be supplied as content updates; Mongoose validation runs on updates. Reorder validates document IDs and uses one bulk operation; it is not a multi-document transaction. The Socket.IO channel is public and broadcasts published content, not private admin actions.
+## Content and design
+
+- `frontend/src/content/projects.json` owns case study copy, links, statuses, and project ordering. `projects.ts` validates the catalog shape and holds LinkGuard’s benchmark data.
+- `frontend/src/content/resume.json` holds the public profile and résumé-derived highlights. The default SWE PDF stays under `frontend/public/resume/`. Add role-specific PDFs there and list them in `resumeLinks` in `profile.js`. A configured additional résumé URL also appears in the contact section.
+- `frontend/public/previews/` contains responsive WebP screenshots of the public project interfaces. Taskflow and MailBoard show their public sign-in screens. Keep preview copy and alternative text aligned with the screen shown.
+- `backend/scripts/sync-resume.cjs` optionally synchronizes the bundled records to an authenticated API. It preserves additional records and does not run at startup. Set `PORTFOLIO_API_URL`, `PORTFOLIO_ADMIN_USERNAME`, and `PORTFOLIO_ADMIN_PASSWORD` in the process environment before invoking it.
 
 ## Verification
 
-```bash
-npm --prefix backend test
+```sh
+npm --prefix frontend run lint
+npm --prefix frontend run typecheck
 npm --prefix frontend run build
-npm --prefix backend audit --omit=dev
-npm --prefix frontend audit --omit=dev
+npm --prefix backend test
+npm --prefix frontend audit
+npm --prefix backend audit
+cd frontend
+npx playwright install chromium
+npm run test:browser
 ```
 
-API tests start a real local HTTP server with mocked model calls. They cover protected writes, roles, bcrypt login, malformed input, JWT expiry/tampering, password-change revocation, read-only defaults, reorder/broadcast behavior, origin rejection and login throttling. They do not prove Atlas connectivity or full MongoDB integration. No production database is needed for these tests.
+The browser suite uses a production Vite build by default. It covers the seven requested widths, both themes, accessible navigation and dialogs, case-study refreshes, image loading and fallback, contact links, and the résumé PDF. Axe checks the homepage, case study, navigation destinations, and login dialog. Set `PLAYWRIGHT_CHANNEL=chrome` for an installed Chrome, or set `PORTFOLIO_SCREENSHOTS` to an absolute output directory to save the theme screenshots.
 
-## Deployment
+The optional admin integration tests require a locally running frontend and disposable backend. Set `PORTFOLIO_TEST_URL` and `PORTFOLIO_TEST_API` to their local origins and provide `PORTFOLIO_TEST_USERNAME` and `PORTFOLIO_TEST_PASSWORD`. Run `npm run test:browser -- tests/editor.spec.js` from `frontend/`. These tests check API failure and real login, editing, and live updates across two browser sessions.
 
-Vercel: root `frontend/`, Vite preset, build `npm run build`, output `dist`, and build-time `VITE_API_URL`. The existing SPA rewrite supports direct links such as `/projects`.
+### Lighthouse baseline and review build
 
-Render: root `backend/`, build `npm ci --omit=dev`, start `npm start`, health `/api/health`, Node.js 22 and backend environment above. The root package wrapper also supports the existing root-based Render service; changing its root is optional. Restrict database access to the deployment's outbound addresses where available. Never commit the URI, bootstrap password or signing secret.
+Scores below are from Lighthouse 12.8.2 in headless Chrome on local production builds served with gzip compression. Mobile used the default simulated throttle and desktop used the desktop preset. The baseline used a read-only local fixture API to load the existing page. The review build used its bundled public content and the Vercel headers. These are local measurements.
 
-Health is process liveness, not an end-to-end visitor/admin test. A frontend build does not prove that hosting, MongoDB or Socket.IO work together. Docker/Kubernetes are unnecessary for this site's current size.
+| Build | Performance | Accessibility | Best practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline, mobile | 94 | 100 | 100 | 100 |
+| Review build, mobile | 99 | 100 | 100 | 100 |
+| Baseline, desktop | 76 | 100 | 100 | 100 |
+| Review build, desktop | 100 | 100 | 100 | 100 |
 
-## Engineering lessons
+## Vercel deployment
 
-- Enforce admin access on the API even when the UI hides edit controls.
-- Check current identity and invalidate sessions after changing a password.
-- Keep shared CRUD/list helpers where they remove real repetition.
-- Reconcile REST responses as well as public socket broadcasts.
-- Distinguish published content and shared media from browser-local previews.
+Use the existing Vercel project and the `frontend/` root directory. Select the Vite preset, install with `npm ci`, build with `npm run build`, and publish `dist`. Keep the existing domain and its `VITE_API_URL` if the editable backend is in use. For a preview with editing enabled, add that exact preview origin to the backend’s allowed origins.
 
-## Resume-aligned content and interface
+The Vercel configuration serves existing deep links and case studies through the SPA rewrite. It also sets security headers and caching for hashed assets and project previews. If the inline theme initializer or structured data in `index.html` changes, recompute its SHA-256 hash in the Content Security Policy. For the existing Render backend, use the `backend/` root, `npm ci --omit=dev`, `npm start`, and health path `/api/health`.
 
-The current design keeps the slate-and-teal palette in light and dark themes, with responsive top navigation, a portrait-led introduction, featured projects, education, skills, and credentials. Admin editing and Socket.IO updates remain available. A PDF exported from the supplied resume is bundled under `frontend/public/resume/`; an optional public resume URL and LeetCode profile can be changed in Edit home.
-
-`content/resume.json` records the resume-derived content. The explicit `backend/scripts/sync-resume.cjs` utility synchronizes it through the authenticated admin API, preserves unrelated records and existing media, and does not run on server startup. Supply `PORTFOLIO_API_URL`, `PORTFOLIO_ADMIN_USERNAME`, and `PORTFOLIO_ADMIN_PASSWORD` only in the process environment. Run it intentionally when importing a new resume; ordinary content editing continues through the admin interface.
+Review the Vercel preview, résumé file, case-study deep links, themes, and admin access before promoting the approved build to production.

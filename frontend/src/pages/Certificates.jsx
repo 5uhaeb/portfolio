@@ -5,12 +5,14 @@ import { useAuth } from '../context/AuthContext.jsx';
 import EditShell from '../components/EditShell.jsx';
 import CertificateCard from '../components/cards/CertificateCard.jsx';
 import CertificateEditor from '../components/editors/CertificateEditor.jsx';
+import { seedLists } from '../lib/seedLists.js';
 
 export default function Certificates() {
-  const { items, loading, error, create, update, remove, reorder } = useRealtimeList('certificates');
+  const { items, loading, error, create, update, remove } = useRealtimeList('certificates');
   const { isAdmin } = useAuth();
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const visibleItems = !isAdmin && (loading || error || items.length === 0) ? seedLists.certificates : items;
 
   const openNew = () => { setEditing(null); setEditorOpen(true); };
   const openEdit = (i) => { setEditing(i); setEditorOpen(true); };
@@ -25,7 +27,7 @@ export default function Certificates() {
 
   return (
     <div className="page-in section-page">
-      <PageHeading number="04" eyebrow="CERTIFICATIONS & ACHIEVEMENTS" title="Learning with intention." description="Certifications, competitive milestones, and the work behind continuous learning."/>
+      <PageHeading title="Certifications and achievements" />
       <div className="sec-head">
         <span className="sec-label">Certifications</span>
         <div className="sec-line"></div>
@@ -36,14 +38,14 @@ export default function Certificates() {
         )}
       </div>
 
-      {error && <p role="alert" className="text-red-800 mb-4">{error}</p>}
-      {loading ? (
+      {error && isAdmin && <p role="alert" className="text-muted mb-4">{error}</p>}
+      {loading && isAdmin ? (
         <div className="font-mono text-sm text-muted">Loading…</div>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <Empty isAdmin={isAdmin} onAdd={openNew} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <EditShell
               key={item._id}
               id={item._id}
@@ -75,4 +77,3 @@ function Empty({ isAdmin, onAdd }) {
     </div>
   );
 }
-

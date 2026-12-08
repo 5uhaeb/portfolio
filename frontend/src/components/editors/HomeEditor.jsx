@@ -15,11 +15,9 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
 
   useEffect(() => {
     if (open && initial) {
-      setForm({
-        ...EMPTY,
-        ...initial,
-        socials: { ...EMPTY.socials, ...(initial.socials || {}) },
-      });
+      setForm(Object.fromEntries(Object.entries(EMPTY).map(([key, fallback]) => [
+        key, key === 'socials' ? { ...fallback, ...initial.socials } : initial[key] ?? fallback,
+      ])));
       setErr(null);
     }
   }, [open, initial]);
@@ -48,44 +46,47 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
       setErr(null);
       const value = await imageFileToDataUrl(event.target.files?.[0], { maxWidth: 600, maxHeight: 600 });
       setPreview(value);
-      setLocalImage('profile', value);
+      setBusy(true);
+      await onSave({ ...form, avatarUrl: value });
+      setForm(f => ({ ...f, avatarUrl: value }));
     } catch (error) { setErr(error.message); }
+    finally { setBusy(false); }
   }
 
   return (
     <Modal open={open} onClose={onClose} title="Edit home" wide>
       <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div>
-          <label className="label">Name</label>
-          <input className="input" value={form.name} onChange={(e) => set('name', e.target.value)} />
+          <label className="label" htmlFor="home-name">Name</label>
+          <input id="home-name" className="input" value={form.name} onChange={(e) => set('name', e.target.value)} />
         </div>
         <div>
-          <label className="label">Role / headline</label>
-          <input className="input" value={form.role} onChange={(e) => set('role', e.target.value)} />
+          <label className="label" htmlFor="home-role-headline">Role / headline</label>
+          <input id="home-role-headline" className="input" value={form.role} onChange={(e) => set('role', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="label">Tagline</label>
-          <input className="input" value={form.tagline} onChange={(e) => set('tagline', e.target.value)} />
+          <label className="label" htmlFor="home-tagline">Tagline</label>
+          <input id="home-tagline" className="input" value={form.tagline} onChange={(e) => set('tagline', e.target.value)} />
         </div>
         <div className="md:col-span-2">
-          <label className="label">Bio</label>
-          <textarea
+          <label className="label" htmlFor="home-bio">Bio</label>
+          <textarea id="home-bio"
             className="textarea min-h-[120px]"
             value={form.bio}
             onChange={(e) => set('bio', e.target.value)}
           />
         </div>
         <div>
-          <label className="label">Location</label>
-          <input className="input" value={form.location} onChange={(e) => set('location', e.target.value)} />
+          <label className="label" htmlFor="home-location">Location</label>
+          <input id="home-location" className="input" value={form.location} onChange={(e) => set('location', e.target.value)} />
         </div>
         <div>
-          <label className="label">Email</label>
-          <input className="input" value={form.email} onChange={(e) => set('email', e.target.value)} />
+          <label className="label" htmlFor="home-email">Email</label>
+          <input id="home-email" type="email" className="input" value={form.email} onChange={(e) => set('email', e.target.value)} />
         </div>
         <div>
-          <label className="label">Phone</label>
-          <input className="input" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+          <label className="label" htmlFor="home-phone">Phone</label>
+          <input id="home-phone" className="input" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
         </div>
         <div className="md:col-span-2">
           <label className="label" htmlFor="profile-image-url">Public profile image URL</label>
@@ -96,20 +97,20 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
             {preview ? <img src={preview} alt="Profile preview" /> : <span className="text-muted text-sm">Profile preview</span>}
           </div>
           <div>
-            <label className="label">Browser-local profile picture</label>
-            <input className="input" type="file" accept="image/*" onChange={selectImage} />
-            <p className="text-xs text-muted mt-2">Instant preview; stored only in this browser, never in MongoDB.</p>
+            <label className="label" htmlFor="home-browser-local-profile-picture">Upload profile photo</label>
+            <input id="home-browser-local-profile-picture" className="input" type="file" accept="image/*" onChange={selectImage} />
+            <p className="text-xs text-muted mt-2">Selecting a photo automatically saves it to the database for all visitors.</p>
             {preview && <button type="button" className="btn btn-sm mt-3" onClick={() => { setPreview(''); setLocalImage('profile', ''); }}>Remove picture</button>}
           </div>
         </div>
 
-        <div className="md:col-span-2"><label className="label" htmlFor="resume-url">Resume PDF URL (optional; bundled resume used by default)</label><input id="resume-url" type="url" className="input" value={form.resumeUrl || ''} onChange={e => set('resumeUrl', e.target.value)}/></div>
+        <div className="md:col-span-2"><label className="label" htmlFor="resume-url">Additional r?sum? PDF URL (optional)</label><input id="resume-url" type="url" className="input" value={form.resumeUrl || ''} onChange={e => set('resumeUrl', e.target.value)}/></div>
         <div className="md:col-span-2 rule pt-5" />
         <div className="md:col-span-2 eyebrow -mt-2">Socials</div>
         {['github', 'linkedin', 'leetcode', 'twitter', 'website'].map((k) => (
           <div key={k}>
-            <label className="label">{k}</label>
-            <input
+            <label className="label" htmlFor={`social-${k}`}>{k}</label>
+            <input id={`social-${k}`}
               className="input"
               value={form.socials[k] || ''}
               onChange={(e) => setSocial(k, e.target.value)}
@@ -118,7 +119,7 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
         ))}
 
         {err && (
-          <p className="md:col-span-2 font-mono text-xs text-red-800 border border-red-700/30 px-3 py-2">
+          <p role="alert" className="md:col-span-2 text-sm text-text border border-border px-3 py-2">
             {err}
           </p>
         )}

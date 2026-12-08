@@ -39,8 +39,8 @@ export default function SkillEditor({ open, onClose, initial, onSave }) {
     <Modal open={open} onClose={onClose} title={initial ? 'Edit skill' : 'New skill'}>
       <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="md:col-span-2">
-          <label className="label">Name</label>
-          <input
+          <label className="label" htmlFor="skill-name">Name</label>
+          <input id="skill-name"
             className="input"
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
@@ -49,8 +49,8 @@ export default function SkillEditor({ open, onClose, initial, onSave }) {
           />
         </div>
         <div>
-          <label className="label">Category</label>
-          <input
+          <label className="label" htmlFor="skill-category">Category</label>
+          <input id="skill-category"
             className="input"
             value={form.category}
             onChange={(e) => set('category', e.target.value)}
@@ -58,8 +58,8 @@ export default function SkillEditor({ open, onClose, initial, onSave }) {
           />
         </div>
         <div>
-          <label className="label">Years</label>
-          <input
+          <label className="label" htmlFor="skill-years">Years</label>
+          <input id="skill-years"
             type="number"
             min="0"
             step="0.5"
@@ -69,8 +69,8 @@ export default function SkillEditor({ open, onClose, initial, onSave }) {
           />
         </div>
         <div className="md:col-span-2">
-          <label className="label">Proficiency — {form.level}%</label>
-          <input
+          <label className="label" htmlFor="skill-proficiency-form-level">Proficiency — {form.level}%</label>
+          <input id="skill-proficiency-form-level"
             type="range"
             min="0"
             max="100"
@@ -82,7 +82,7 @@ export default function SkillEditor({ open, onClose, initial, onSave }) {
         </div>
 
         {err && (
-          <p className="md:col-span-2 font-mono text-xs text-red-800 border border-red-700/30 px-3 py-2">
+          <p role="alert" className="md:col-span-2 text-sm text-text border border-border px-3 py-2">
             {err}
           </p>
         )}
