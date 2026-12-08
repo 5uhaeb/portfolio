@@ -7,14 +7,11 @@ import { useLocalImage } from '../lib/localImages.js';
 import { profile, education, credentials, skillGroups, resumeLinks } from '../content/profile.js';
 import { featuredProjects } from '../content/projects';
 import Icon from '../components/Icon.jsx';
-import Benchmark from '../components/Benchmark.jsx';
-import WorkCard, { WorkLinks } from '../components/WorkCard.jsx';
-import ProjectPreview from '../components/ProjectPreview.jsx';
+import WorkCard from '../components/WorkCard.jsx';
 import photo from '../assets/photo-480.webp';
 import photoSmall from '../assets/photo-240.webp';
 
 const HomeEditor = lazy(() => import('../components/editors/HomeEditor.jsx'));
-const [flagship, ...featured] = featuredProjects;
 const defaultIntro = 'Final-year computer science student and product-oriented developer. I build full-stack applications and explore applied AI, cloud engineering, and automation that makes everyday work easier.';
 const highlights = ['Languages', 'Frontend', 'Backend & APIs', 'Databases & Caching', 'DevOps & Cloud'];
 const formerPortrait = profile.avatarUrl;
@@ -63,19 +60,7 @@ export default function Home() {
 
     <section className="overview-section" id="featured" aria-labelledby="work-title">
       <div className="overview-heading"><h2 id="work-title">Featured projects</h2><Link className="text-link" to="/projects">All projects <Icon size={18} /></Link></div>
-      <article className="flagship">
-        <div className="flagship-main">
-          <div className="flagship-copy">
-            <div className="work-meta"><span>{flagship.category}</span><span>{flagship.status}</span></div>
-            <h3><Link to={`/projects/${flagship.slug}`}>{flagship.title}</Link></h3>
-            <p>{flagship.summary}</p>
-            <WorkLinks project={flagship} details />
-          </div>
-          <ProjectPreview project={flagship} />
-        </div>
-        <Benchmark />
-      </article>
-      <div className="work-grid featured-grid">{featured.map(project => <WorkCard key={project.slug} project={project} />)}</div>
+      <div className="work-grid featured-grid">{featuredProjects.map(project => <WorkCard key={project.slug} project={project} />)}</div>
     </section>
 
     <section className="overview-section overview-split" id="about" aria-labelledby="about-title">
@@ -89,7 +74,7 @@ export default function Home() {
 
     <section className="overview-section" aria-labelledby="skills-title">
       <div className="overview-heading"><h2 id="skills-title">Technical skills</h2><Link className="text-link" to="/skills">All skills <Icon size={18} /></Link></div>
-      <div className="skill-overview">{highlights.map(group => <div key={group}><h3>{group}</h3><p>{skillGroups[group].join(' · ')}</p></div>)}</div>
+      <div className="skill-overview">{highlights.map(group => <div key={group}><h3>{group}</h3><p>{skillGroups[group].slice(0, 4).join(', ')}</p></div>)}</div>
     </section>
 
     <section className="overview-section" aria-labelledby="education-title">
@@ -99,7 +84,7 @@ export default function Home() {
 
     <section className="overview-section" aria-labelledby="credentials-title">
       <div className="overview-heading"><h2 id="credentials-title">Certifications and achievements</h2><Link className="text-link" to="/certificates">All credentials <Icon size={18} /></Link></div>
-      <ul className="credential-overview">{credentials.filter(item => item.credentialUrl).slice(0, 4).map(item => <li key={item.title}>
+      <ul className="credential-overview">{credentials.filter(item => item.credentialUrl).slice(0, 2).map(item => <li key={item.title}>
         <a href={item.credentialUrl} target="_blank" rel="noopener noreferrer"><span><strong>{item.title}</strong><small>{item.issuer}</small></span><Icon name="external" size={17} /></a>
       </li>)}</ul>
     </section>

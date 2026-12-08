@@ -33,7 +33,7 @@ export const benchmark = {
 
 export const projects: Project[] = projectRecords;
 
-export const featuredProjects = projects.slice(0, 8);
+export const featuredProjects = ['linkguard', 'taskflow', 'watchparty'].map(slug => projects.find(project => project.slug === slug)!);
 
 export function isCuratedProject(repoUrl: unknown, title: unknown): boolean {
   const repo = typeof repoUrl === 'string' ? repoUrl.trim().replace(/\/$/, '').toLowerCase() : '';
