@@ -12,6 +12,7 @@ const HomeSchema = new mongoose.Schema(
     email: { type: String, default: '' },
     phone: { type: String, default: '' },
     avatarUrl: { type: String, default: '' },
+    portraitSize: { type: Number, default: 260, min: 200, max: 340 },
     resumeUrl: { type: String, default: '' },
     socials: {
       leetcode: { type: String, default: '' },

@@ -16,7 +16,6 @@ import photoSmall from '../assets/photo-240.webp';
 const HomeEditor = lazy(() => import('../components/editors/HomeEditor.jsx'));
 const [flagship, ...featured] = featuredProjects;
 const defaultIntro = 'Final-year computer science student and product-oriented developer. I build full-stack applications and explore applied AI, cloud engineering, and automation that makes everyday work easier.';
-const headline = 'Building practical software, intelligent systems, and automation.';
 const highlights = ['Languages', 'Frontend', 'Backend & APIs', 'Databases & Caching', 'DevOps & Cloud'];
 const formerPortrait = profile.avatarUrl;
 
@@ -38,11 +37,11 @@ export default function Home() {
   const university = education[0];
 
   return <div className="recruiter-home">
-    <section className="intro-section" aria-labelledby="intro-title">
+    <section className="intro-section" aria-labelledby="intro-title" style={{ '--portrait-size': `${Math.min(340, Math.max(200, Number(current.portraitSize) || 260))}px` }}>
       <div className="intro-copy">
         <p className="intro-availability">Open to IT jobs and SWE & AI/ML internships</p>
-        <p className="intro-name">{name}<span> / VIT-AP University</span></p>
-        <h1 id="intro-title">{headline}</h1>
+        <p className="intro-name">Developer · VIT-AP University</p>
+        <h1 id="intro-title">{name}</h1>
         <p className="intro-description">{intro}</p>
         <div className="intro-actions">
           <a href="#featured" className="btn btn-ember">View projects <Icon size={18} /></a>

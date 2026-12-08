@@ -14,7 +14,11 @@ function editableFields(Model, body) {
       }
     }
   }
-  check(fields);
+  const image = fields.avatarUrl;
+  if (typeof image === 'string' && image.startsWith('data:')) {
+    if (!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(image) || image.length > 750000) throw new Error('Invalid profile image');
+    check({ ...fields, avatarUrl: '' });
+  } else check(fields);
   return fields;
 }
 module.exports = { editableFields };

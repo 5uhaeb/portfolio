@@ -3,7 +3,7 @@ import Modal from '../Modal.jsx';
 import { getLocalImage, imageFileToDataUrl, setLocalImage } from '../../lib/localImages.js';
 
 const EMPTY = {
-  name: '', role: '', tagline: '', bio: '', location: '', email: '', phone: '', avatarUrl: '', resumeUrl: '',
+  name: '', role: '', tagline: '', bio: '', location: '', email: '', phone: '', avatarUrl: '', resumeUrl: '', portraitSize: 260,
   socials: { leetcode: '', github: '', linkedin: '', twitter: '', website: '' },
 };
 
@@ -19,6 +19,7 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
         key, key === 'socials' ? { ...fallback, ...initial.socials } : initial[key] ?? fallback,
       ])));
       setErr(null);
+      setPreview(initial.avatarUrl || '');
     }
   }, [open, initial]);
 
@@ -56,6 +57,7 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
   return (
     <Modal open={open} onClose={onClose} title="Edit home" wide>
       <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="md:col-span-2"><label className="label" htmlFor="portrait-size">Portrait width: {form.portraitSize}px</label><input id="portrait-size" type="range" min="200" max="340" step="10" value={form.portraitSize} onChange={e => set('portraitSize', Number(e.target.value))} /><p className="text-xs text-muted">Save to publish this size. Mobile layouts adapt automatically.</p></div>
         <div>
           <label className="label" htmlFor="home-name">Name</label>
           <input id="home-name" className="input" value={form.name} onChange={(e) => set('name', e.target.value)} />

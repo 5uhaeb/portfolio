@@ -163,6 +163,8 @@
   },
   {
     "slug": "drivebase",
+    "preview": "drivebase.jpg",
+    "previewAlt": "Drivebase deployed landing page",
     "title": "Drivebase",
     "category": "Developer tools",
     "status": "GitHub project",
@@ -176,6 +178,8 @@
   },
   {
     "slug": "dynamic-portfolio",
+    "preview": "dynamic-portfolio.jpg",
+    "previewAlt": "Dynamic Portfolio deployed homepage",
     "title": "Dynamic Portfolio",
     "category": "Content management",
     "status": "Live portfolio",
