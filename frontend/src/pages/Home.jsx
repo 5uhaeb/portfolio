@@ -45,7 +45,7 @@ export default function Home() {
         <p className="intro-description">{intro}</p>
         <div className="intro-actions">
           <a href="#featured" className="btn btn-ember">View projects <Icon size={18} /></a>
-          <a href={resumeLinks[0].url} download className="btn">Download résumé <Icon name="download" size={18} /></a>
+          <a href={resumeLinks[0].url} download className="btn">Download resume <Icon name="download" size={18} /></a>
         </div>
         <div className="intro-social">
           <a href={github} target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" size={15} /></a>
@@ -105,11 +105,11 @@ export default function Home() {
     </section>
 
     <section className="overview-section contact-overview" id="contact" aria-labelledby="contact-title">
-      <div><h2 id="contact-title">Contact and résumé</h2><p>Open to internships and early-career opportunities.{current.location && <> Based in {current.location}.</>}</p><a className="contact-address" href={`mailto:${email}`}>{email} <Icon name="external" size={18} /></a></div>
+      <div><h2 id="contact-title">Contact and resume</h2><p>Open to internships and early-career opportunities.{current.location && <> Based in {current.location}.</>}</p><a className="contact-address" href={`mailto:${email}`}>{email} <Icon name="external" size={18} /></a></div>
       <div className="resume-links">
         <a className="text-link" href={resumeLinks[0].url} target="_blank" rel="noopener noreferrer">View PDF <Icon name="external" size={16} /></a>
         {resumeLinks.map(item => <a className="btn" key={item.url} href={item.url} download>{item.label} <Icon name="download" size={18} /></a>)}
-        {additionalResume && <a className="text-link" href={additionalResume} target="_blank" rel="noopener noreferrer">Additional résumé <Icon name="external" size={16} /></a>}
+        {additionalResume && <a className="text-link" href={additionalResume} target="_blank" rel="noopener noreferrer">Additional resume <Icon name="external" size={16} /></a>}
       </div>
     </section>
     {isAdmin && <div className="admin-profile">

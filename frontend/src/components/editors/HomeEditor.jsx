@@ -106,7 +106,7 @@ export default function HomeEditor({ open, onClose, initial, onSave }) {
           </div>
         </div>
 
-        <div className="md:col-span-2"><label className="label" htmlFor="resume-url">Additional r?sum? PDF URL (optional)</label><input id="resume-url" type="url" className="input" value={form.resumeUrl || ''} onChange={e => set('resumeUrl', e.target.value)}/></div>
+        <div className="md:col-span-2"><label className="label" htmlFor="resume-url">Additional resume PDF URL (optional)</label><input id="resume-url" type="url" className="input" value={form.resumeUrl || ''} onChange={e => set('resumeUrl', e.target.value)}/></div>
         <div className="md:col-span-2 rule pt-5" />
         <div className="md:col-span-2 eyebrow -mt-2">Socials</div>
         {['github', 'linkedin', 'leetcode', 'twitter', 'website'].map((k) => (

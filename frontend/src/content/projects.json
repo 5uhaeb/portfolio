@@ -28,7 +28,7 @@
     "slug": "scrapyv1",
     "title": "ScrapyV1",
     "category": "Automation & data",
-    "status": "Live demo Â· Price Atlas",
+    "status": "Live demo - Price Atlas",
     "summary": "Compares store listings and tracks how product prices move over time.",
     "problem": "Prices and product titles vary between retailers, making it time-consuming to compare like-for-like listings and judge whether an offer is unusual.",
     "solution": "Price Atlas normalizes retailer observations into a shared format, groups likely matches, and saves dated prices for trend and competitive price analysis.",
@@ -53,7 +53,7 @@
     "preview": "scrapyv1",
     "previewAlt": "Price Atlas product search and store-price comparison dashboard",
     "evidence": {
-      "label": "GitHub Actions run ? 37 tests passed",
+      "label": "GitHub Actions run - 37 tests passed",
       "url": "https://github.com/5uhaeb/SCRAPYv1/actions/runs/42339287114"
     }
   },
@@ -61,7 +61,7 @@
     "slug": "taskflow",
     "title": "Taskflow",
     "category": "Full-stack application",
-    "status": "Live demo Â· account required",
+    "status": "Live demo - account required",
     "summary": "A task manager with private workspaces, Redis caching, and a verified checkout flow.",
     "problem": "A task app needs quick list retrieval, private task data, and a reliable way to unlock paid features.",
     "solution": "React uses an Express API backed by Supabase PostgreSQL. The API scopes operations to the authenticated user and invalidates the Redis list cache after writes.",
@@ -88,7 +88,7 @@
     "slug": "mailboard",
     "title": "MailBoard",
     "category": "Productivity & integrations",
-    "status": "Live sign-in Â· Google OAuth",
+    "status": "Live sign-in - Google OAuth",
     "summary": "Turns Gmail search into reusable filters, inbox analytics, and exportable results.",
     "problem": "Recurring inbox investigations are cumbersome when search operators, saved filters, and exports live in separate workflows.",
     "solution": "A read-only Google integration brings Gmail operators, a filter builder, and sender-domain breakdowns into a focused dashboard.",
